@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>珂谧·穿膜胶原棒2.0｜内容诊断与12月作战规划</title>
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --surface-soft: #F3EFE8;
+    --ink: #1C1917;
+    --ink-muted: #57534E;
+    --ink-light: #8C857B;
+    --gold: #B88A44;
+    --gold-dark: #8E6526;
+    --gold-soft: #F6EFE2;
+    --danger: #C2413B;
+    --danger-soft: #FDF2F2;
+    --ok: #2D6A4F;
+    --ok-soft: #EDF7F1;
+    --border: #E7E1D6;
+    --shadow: 0 12px 32px rgba(28, 25, 23, 0.06);
+    --shadow-hover: 0 18px 42px rgba(28, 25, 23, 0.11);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: var(--bg); color: var(--ink); height: 100%; overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Topbar */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px;
+    background: rgba(250, 248, 245, 0.9); backdrop-filter: saturate(180%) blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 0 28px; z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; white-space: nowrap; }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #D4AF37, #8E6526); }
+  .nav-pills {
+    position: relative; display: flex; gap: 4px; padding: 3px;
+    background: rgba(231, 225, 214, 0.45); border-radius: 999px; overflow-x: auto; scrollbar-width: none;
+  }
+  .nav-pills::-webkit-scrollbar { display: none; }
+  .nav-indicator {
+    position: absolute; top: 3px; left: 0; height: calc(100% - 6px);
+    background: var(--ink); border-radius: 999px; transition: transform .36s var(--ease), width .36s var(--ease);
+    pointer-events: none; z-index: 0;
+  }
+  .nav-pill {
+    position: relative; z-index: 1; border: none; background: transparent; color: var(--ink-muted);
+    padding: 5px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: color .24s var(--ease);
+  }
+  .nav-pill.active { color: #fff; }
+  .page-ctrl { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .btn-icon {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); cursor: pointer; font-size: 14px; color: var(--ink);
+  }
+  .btn-icon:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-dark); }
+  .btn-icon:disabled { opacity: 0.3; cursor: default; }
+  .progress { position: fixed; top: 56px; left: 0; height: 3px; background: linear-gradient(90deg, var(--gold), #D4AF37); transition: width .42s var(--ease); z-index: 101; }
+
+  /* Deck & Slides */
+  .deck { position: relative; width: 100%; height: calc(100vh - 56px); margin-top: 56px; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0; padding: 28px 52px 24px;
+    display: flex; flex-direction: column; justify-content: center; overflow-y: auto;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translate3d(48px, 0, 0) scale(0.98);
+    transition: opacity .36s var(--ease), transform .46s var(--ease), visibility 0s linear .46s;
+  }
+  .slide.is-prev { transform: translate3d(-48px, 0, 0) scale(0.98); }
+  .slide.active { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(0,0,0) scale(1); transition: opacity .36s var(--ease), transform .46s var(--ease), visibility 0s linear 0s; z-index: 2; }
+  .slide-inner { max-width: 1260px; width: 100%; margin: 0 auto; }
+
+  /* Staggered choreography */
+  .slide [data-stagger] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity .5s var(--ease), transform .56s var(--ease);
+    transition-delay: var(--sd, 0ms);
+    will-change: opacity, transform;
+  }
+  .slide.active [data-stagger] { opacity: 1; transform: translate3d(0, 0, 0); }
+
+  /* SVG Chart animations */
+  .anim-x { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform .78s var(--ease) var(--ad, 180ms); }
+  .slide.active .anim-x { transform: scaleX(1); }
+  .anim-y { transform-box: fill-box; transform-origin: bottom center; transform: scaleY(0); transition: transform .78s var(--ease) var(--ad, 180ms); }
+  .slide.active .anim-y { transform: scaleY(1); }
+  .anim-pop { transform-box: fill-box; transform-origin: center center; opacity: 0; transform: scale(0.86); transition: opacity .45s var(--ease) var(--ad, 150ms), transform .55s var(--ease) var(--ad, 150ms); }
+  .slide.active .anim-pop { opacity: 1; transform: scale(1); }
+  .donut-ring { stroke-dashoffset: 540; transition: stroke-dashoffset 1s var(--ease) .18s; }
+  .slide.active .donut-ring { stroke-dashoffset: 0; }
+  .donut-ring-2 { stroke-dashoffset: 54; transition: stroke-dashoffset .7s var(--ease) .65s; }
+  .slide.active .donut-ring-2 { stroke-dashoffset: -486; }
+
+  .card, .point-card, .video-card {
+    transition: transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease);
+  }
+  .card:hover, .point-card:hover, .video-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: #D8CEBD; }
+  .btn-icon:active:not(:disabled), .nav-pill:active, .cta-btn:active { transform: scale(0.95); transition-timing-function: var(--ease-press); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* Big Executive Typography */
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--gold-dark); background: var(--gold-soft);
+    padding: 5px 14px; border-radius: 999px; margin-bottom: 12px;
+  }
+  h1 { font-size: 56px; line-height: 1.12; font-weight: 900; letter-spacing: -1px; margin-bottom: 18px; }
+  h2 { font-size: 40px; line-height: 1.18; font-weight: 900; letter-spacing: -0.6px; margin-bottom: 10px; }
+  .lead { font-size: 17px; color: var(--ink-muted); font-weight: 500; margin-bottom: 24px; }
+  .gold { color: var(--gold-dark); }
+  .danger { color: var(--danger); }
+  .ok { color: var(--ok); }
+
+  /* Grids & Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow);
+  }
+  .card-dark {
+    background: #1C1917; color: #FAF8F5; border-radius: 18px; padding: 22px 26px;
+  }
+  .big-num { font-size: 54px; font-weight: 900; line-height: 1; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  .big-label { font-size: 13px; font-weight: 800; color: var(--ink-light); letter-spacing: 0.6px; text-transform: uppercase; }
+  .big-note { font-size: 15px; font-weight: 600; color: var(--ink-muted); margin-top: 6px; line-height: 1.4; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 8px; background: var(--gold-soft); color: var(--gold-dark); }
+  .pill-danger { background: var(--danger-soft); color: var(--danger); }
+  .pill-ok { background: var(--ok-soft); color: var(--ok); }
+
+  /* Big point stack */
+  .point-card {
+    background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--gold);
+    border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .point-card.is-danger { border-left-color: var(--danger); }
+  .point-card.is-ok { border-left-color: var(--ok); }
+  .point-title { font-size: 22px; font-weight: 900; margin: 6px 0 4px; line-height: 1.25; }
+  .point-sub { font-size: 14px; color: var(--ink-muted); font-weight: 500; }
+
+  /* Video cards */
+  .video-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+  .video-wrap { background: #111; aspect-ratio: 9 / 13; position: relative; overflow: hidden; }
+  .video-wrap.compact { aspect-ratio: 9 / 11; }
+  .video-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .video-meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .video-title { font-size: 14px; font-weight: 800; line-height: 1.3; }
+  .video-desc { font-size: 12px; color: var(--ink-muted); line-height: 1.35; }
+
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px;
+    background: var(--gold); color: #fff; font-size: 13px; font-weight: 800; text-decoration: none;
+    transition: transform .15s var(--ease), background .2s ease;
+  }
+  .cta-btn:hover { background: var(--gold-dark); transform: translateY(-1px); }
+
+  svg { display: block; width: 100%; height: auto; }
+  @media (max-width: 1000px) {
+    .slide { padding: 18px; justify-content: flex-start; }
+    h1 { font-size: 34px; } h2 { font-size: 26px; }
+    .big-num { font-size: 38px; }
+    .grid-2, .grid-3, .grid-4, .grid-5, .grid-6 { grid-template-columns: 1fr; }
+    .nav-pills { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-dot"></span>珂谧金次抛 · 12月内容作战汇报</div>
+  <nav class="nav-pills" id="navPills"></nav>
+  <div class="page-ctrl">
+    <span id="pageNum">1 / 9</span>
+    <button class="btn-icon" onclick="prevSlide()">←</button>
+    <button class="btn-icon" onclick="nextSlide()">→</button>
+  </div>
+</header>
+<div class="progress" id="progressBar"></div>
+
+<main class="deck">
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide active" data-title="核心结论">
+    <div class="slide-inner">
+      <div class="kicker">KEY C · 穿膜胶原棒 2.0（金次抛）｜2026-12-01</div>
+      <h1>砍掉纯机制内卷，<br>用 <span class="gold">AI 产线 + 可视化</span> 重做 12 月大盘</h1>
+      <p class="lead">汇报人：周煜洋 ｜ 基于 11 月 3,668 条千川数据 + 半年 Top10 铁证 + 12/1 实操落地</p>
+      <div class="grid-4" style="margin-top:26px;">
+        <div class="card" style="border-top:4px solid var(--danger);">
+          <div class="big-label">最大危机</div>
+          <div class="big-num danger">90%</div>
+          <div class="big-note">消耗靠老素材硬扛<br>近 3 个月零 S 级爆款</div>
+        </div>
+        <div class="card" style="border-top:4px solid var(--gold);">
+          <div class="big-label">价格降维</div>
+          <div class="big-num gold">6.92<span style="font-size:22px;">元/支</span></div>
+          <div class="big-note">约可复美 5 折<br>透皮写进国家专利</div>
+        </div>
+        <div class="card" style="border-top:4px solid var(--ok);">
+          <div class="big-label">AI 产线已跑通</div>
+          <div class="big-num ok">CLI</div>
+          <div class="big-note">Agent + LibTV / 即梦<br>剪辑必须全员学会 AI</div>
+        </div>
+        <div class="card" style="border-top:4px solid var(--ink);">
+          <div class="big-label">12月大盘冲刺</div>
+          <div class="big-num">955<span style="font-size:22px;">万</span></div>
+          <div class="big-note">3 场胶原炮空降 + 4 场官媒<br>飞书总表已自动追踪</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: 11月病灶（双可视化图表） -->
+  <section class="slide" data-title="现状病灶">
+    <div class="slide-inner">
+      <div class="kicker">01 · 11月大盘病灶（3,668 条｜总耗 420.9W｜ROI 2.05）</div>
+      <h2>大盘 <span class="danger">90% 靠吃老本</span>，新素材几乎全军覆没</h2>
+      <div class="grid-2" style="margin-top:18px;align-items:stretch;">
+        <!-- SVG Donut + Bar -->
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="font-size:16px;font-weight:800;margin-bottom:10px;">可视化诊断：老本依赖 &amp; 产出效率严重倒挂</div>
+          <svg viewBox="0 0 540 295">
+            <!-- Left Donut: 90% vs 10% -->
+            <g transform="translate(125, 130)">
+              <circle r="86" fill="none" stroke="#F3EFE8" stroke-width="26"/>
+              <circle class="donut-ring" r="86" fill="none" stroke="#C2413B" stroke-width="26" stroke-dasharray="486 540" transform="rotate(-90)"/>
+              <circle class="donut-ring-2" r="86" fill="none" stroke="#2D6A4F" stroke-width="26" stroke-dasharray="54 540" transform="rotate(-90)"/>
+              <text y="-8" text-anchor="middle" font-size="38" font-weight="900" fill="#C2413B">90%</text>
+              <text y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#57534E">11月前老素材</text>
+              <text y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#2D6A4F">新建973条仅占10%</text>
+            </g>
+            <!-- Right Grouped Bars: Mechanism vs Seeding vs Star -->
+            <g transform="translate(265, 30)">
+              <text x="0" y="14" font-size="13" font-weight="800" fill="#1C1917">纯机制/价格（过度内卷）</text>
+              <rect x="0" y="24" width="240" height="24" rx="6" fill="#F3EFE8"/>
+              <rect class="anim-x" style="--ad:160ms" x="0" y="24" width="215" height="24" rx="6" fill="#C2413B"/>
+              <text x="222" y="41" font-size="13" font-weight="900" fill="#C2413B">51%</text>
+
+              <text x="0" y="82" font-size="13" font-weight="800" fill="#1C1917">种草（占35.8%条数，效率腰斩）</text>
+              <rect x="0" y="92" width="240" height="24" rx="6" fill="#F3EFE8"/>
+              <rect class="anim-x" style="--ad:260ms" x="0" y="92" width="70" height="24" rx="6" fill="#B88A44"/>
+              <text x="78" y="109" font-size="13" font-weight="900" fill="#8E6526">16.7%</text>
+
+              <text x="0" y="150" font-size="13" font-weight="800" fill="#1C1917">明星资产（ROI 2.03+ 严重闲置）</text>
+              <rect x="0" y="160" width="240" height="24" rx="6" fill="#F3EFE8"/>
+              <rect class="anim-x" style="--ad:360ms" x="0" y="160" width="69" height="24" rx="6" fill="#2D6A4F"/>
+              <text x="77" y="177" font-size="13" font-weight="900" fill="#2D6A4F">16.5%</text>
+
+              <text x="0" y="218" font-size="13" font-weight="800" fill="#1C1917">一键修复/无效微调（69%素材&lt;100元）</text>
+              <rect x="0" y="228" width="240" height="20" rx="6" fill="#F3EFE8"/>
+              <rect class="anim-x" style="--ad:460ms" x="0" y="228" width="130" height="20" rx="6" fill="#8C857B"/>
+              <text x="138" y="243" font-size="13" font-weight="900" fill="#57534E">30.9%</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 3 Big Takeaway Cards -->
+        <div style="display:flex;flex-direction:column;gap:14px;justify-content:center;">
+          <div class="point-card is-danger">
+            <span class="pill pill-danger">病灶 1</span>
+            <div class="point-title">老素材一停，大盘立刻断崖</div>
+            <div class="point-sub">全库跑过 1W 消耗的素材仅 83 条（2.3%），急需 S 级新结构接班。</div>
+          </div>
+          <div class="point-card">
+            <span class="pill">病灶 2</span>
+            <div class="point-title">种草缺“可视化钩子”，念参数必卡审</div>
+            <div class="point-sub">直接念 Brief 术语（126nm/2750%）用户无体感，还拉高拒审率。</div>
+          </div>
+          <div class="point-card is-ok">
+            <span class="pill pill-ok">病灶 3</span>
+            <div class="point-title">高 ROI 明星 &amp; 权威背书严重欠产</div>
+            <div class="point-sub">权威背书 ROI 2.18（仅占 1.5% 条数），必须立刻放大产能。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: 半年Top10铁证（SVG横向消耗排行图） -->
+  <section class="slide" data-title="半年铁证">
+    <div class="slide-inner">
+      <div class="kicker">02 · 半年 7,402 条历史 Top10 铁证</div>
+      <h2>真正拿大消耗的：<span class="gold">医美 + 可视化 + AIGC + 明星</span></h2>
+      <div class="card" style="margin-top:16px;padding:24px 28px;">
+        <svg viewBox="0 0 1120 310">
+          <!-- Row 1 -->
+          <text x="0" y="34" font-size="18" font-weight="900" fill="#1C1917">Top1 · 韩国医美种草</text>
+          <text x="0" y="54" font-size="13" fill="#8C857B">Q姐和老6（转化率 3.10% 最高）</text>
+          <rect class="anim-x" style="--ad:120ms" x="270" y="16" width="660" height="36" rx="8" fill="url(#gGold)"/>
+          <text x="946" y="42" font-size="24" font-weight="900" fill="#8E6526">76.9W</text>
+          <rect x="1035" y="20" width="80" height="28" rx="14" fill="#F6EFE2"/>
+          <text x="1075" y="39" text-anchor="middle" font-size="13" font-weight="800" fill="#8E6526">ROI 1.71</text>
+
+          <!-- Row 2 -->
+          <text x="0" y="100" font-size="18" font-weight="900" fill="#1C1917">Top3 · 动画科普透皮</text>
+          <text x="0" y="120" font-size="13" fill="#8C857B">天眼科学（抽象卖点可视化破圈）</text>
+          <rect class="anim-x" style="--ad:220ms" x="270" y="82" width="530" height="36" rx="8" fill="#C89B54"/>
+          <text x="816" y="108" font-size="24" font-weight="900" fill="#8E6526">61.9W</text>
+          <rect x="1035" y="86" width="80" height="28" rx="14" fill="#F6EFE2"/>
+          <text x="1075" y="105" text-anchor="middle" font-size="13" font-weight="800" fill="#8E6526">ROI 1.76</text>
+
+          <!-- Row 3 -->
+          <text x="0" y="166" font-size="18" font-weight="900" fill="#2D6A4F">Top4 · AIGC 动态创意</text>
+          <text x="0" y="186" font-size="13" fill="#2D6A4F">CTR 5.23% 最高 / 退款 10.04% 最低</text>
+          <rect class="anim-x" style="--ad:320ms" x="270" y="148" width="425" height="36" rx="8" fill="#2D6A4F"/>
+          <text x="710" y="174" font-size="24" font-weight="900" fill="#2D6A4F">49.5W</text>
+          <rect x="1035" y="152" width="80" height="28" rx="14" fill="#EDF7F1"/>
+          <text x="1075" y="171" text-anchor="middle" font-size="13" font-weight="900" fill="#2D6A4F">ROI 2.21</text>
+
+          <!-- Row 4 -->
+          <text x="0" y="232" font-size="18" font-weight="900" fill="#1C1917">Top5/7 · 场景 + 央媒背书</text>
+          <text x="0" y="252" font-size="13" fill="#8C857B">高铁心智 / 新华网背书（35-55s 黄金转化）</text>
+          <rect class="anim-x" style="--ad:420ms" x="270" y="214" width="415" height="36" rx="8" fill="#57534E"/>
+          <text x="700" y="240" font-size="24" font-weight="900" fill="#1C1917">48.6W</text>
+          <rect x="1035" y="218" width="80" height="28" rx="14" fill="#F3EFE8"/>
+          <text x="1075" y="237" text-anchor="middle" font-size="13" font-weight="800" fill="#1C1917">ROI 2.01</text>
+
+          <!-- Row 5 -->
+          <text x="0" y="294" font-size="18" font-weight="900" fill="#1C1917">Top9/10 · 明星混剪</text>
+          <text x="0" y="309" font-size="13" fill="#8C857B">朱梓骁 / 李颖+王艳+外国男（9月唯一新结构）</text>
+          <rect class="anim-x" style="--ad:520ms" x="270" y="274" width="332" height="34" rx="8" fill="#1C1917"/>
+          <text x="618" y="299" font-size="24" font-weight="900" fill="#1C1917">38.7W</text>
+          <rect x="1035" y="278" width="80" height="28" rx="14" fill="#EDF7F1"/>
+          <text x="1075" y="297" text-anchor="middle" font-size="13" font-weight="900" fill="#2D6A4F">ROI 2.09</text>
+
+          <defs>
+            <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#D4AF37"/>
+              <stop offset="100%" stop-color="#8E6526"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="card-dark" style="margin-top:16px;font-size:20px;font-weight:800;text-align:center;">
+        一句话结论：<span style="color:#E5C17B;">10–11 月新素材 0 条进 Top10</span>，12 月必须全面押注 <span style="color:#E5C17B;">可视化 + AI 故事 + 明星/官媒</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: 竞品降维打击（SVG价格柱状对比图） -->
+  <section class="slide" data-title="竞品降维">
+    <div class="slide-inner">
+      <div class="kicker">03 · 竞品差异化护城河</div>
+      <h2>竞品卖“补胶原”，我们卖 <span class="gold">6.92元/支 · 专利真穿膜</span></h2>
+      <div class="grid-2" style="margin-top:18px;align-items:stretch;">
+        <!-- Price Comparison Bar Chart -->
+        <div class="card" style="display:flex;flex-direction:column;justify-content:center;">
+          <div style="font-size:16px;font-weight:800;margin-bottom:14px;">单支日销价格降维打击（元/支）</div>
+          <svg viewBox="0 0 480 260">
+            <!-- Grid lines -->
+            <line x1="40" y1="220" x2="450" y2="220" stroke="#E7E1D6" stroke-width="2"/>
+            <!-- Bar 1: 可复美 -->
+            <rect class="anim-y" style="--ad:140ms" x="75" y="45" width="84" height="175" rx="12" fill="#D6CFC4"/>
+            <text x="117" y="34" text-anchor="middle" font-size="22" font-weight="900" fill="#57534E">13–16元</text>
+            <text x="117" y="246" text-anchor="middle" font-size="16" font-weight="800" fill="#57534E">可复美</text>
+
+            <!-- Bar 2: 丸美 -->
+            <rect class="anim-y" style="--ad:260ms" x="200" y="85" width="84" height="135" rx="12" fill="#BDB4A7"/>
+            <text x="242" y="74" text-anchor="middle" font-size="22" font-weight="900" fill="#57534E">10–13元</text>
+            <text x="242" y="246" text-anchor="middle" font-size="16" font-weight="800" fill="#57534E">丸美小金针</text>
+
+            <!-- Bar 3: 珂谧 -->
+            <rect class="anim-y" style="--ad:380ms" x="325" y="138" width="94" height="82" rx="12" fill="url(#gGold2)"/>
+            <text x="372" y="124" text-anchor="middle" font-size="28" font-weight="900" fill="#8E6526">6.92元</text>
+            <text x="372" y="185" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">≈ 竞品 5 折</text>
+            <text x="372" y="246" text-anchor="middle" font-size="17" font-weight="900" fill="#8E6526">珂谧金次抛 ★</text>
+
+            <defs>
+              <linearGradient id="gGold2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#D4AF37"/>
+                <stop offset="100%" stop-color="#8E6526"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <!-- 3 Giant Selling Points -->
+        <div style="display:flex;flex-direction:column;gap:14px;justify-content:center;">
+          <div class="point-card">
+            <span class="pill">独家技术锤</span>
+            <div class="point-title">把“透皮”写进国家发明专利</div>
+            <div class="point-sub">直击竞品大分子吸不进去痛点（专利号 ZL 2024 1 1466639.9）。</div>
+          </div>
+          <div class="point-card is-ok">
+            <span class="pill pill-ok">背书超级矩阵</span>
+            <div class="point-title">福瑞达 35 周年 + 九院 + 双新证</div>
+            <div class="point-sub">12 月全线切换「35 周年庆」+ 销量领先/透皮首创双证 + 官媒背书口播。</div>
+          </div>
+          <div class="point-card is-danger">
+            <span class="pill pill-danger">防卡审红线</span>
+            <div class="point-title">禁用医疗/敏感肌/前后硬对比</div>
+            <div class="point-sub">统一转译为「35+ 熬夜疲态、饱满透亮、带单支试用零风险」。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: 3x2x2 爆款流水线（SVG 架构图） -->
+  <section class="slide" data-title="破局结构">
+    <div class="slide-inner">
+      <div class="kicker">04 · 12月内容升级方法论</div>
+      <h2>用 <span class="gold">3×2×2 模块化流水线</span>，切换 40 / 30 / 30 结构</h2>
+      <div class="card" style="margin-top:14px;padding:24px;">
+        <svg viewBox="0 0 1160 290">
+          <!-- Stage 1 -->
+          <rect x="10" y="10" width="320" height="270" rx="16" fill="#FAF8F5" stroke="#B88A44" stroke-width="2.5"/>
+          <rect x="26" y="26" width="150" height="28" rx="14" fill="#F6EFE2"/>
+          <text x="101" y="45" text-anchor="middle" font-size="13" font-weight="900" fill="#8E6526">前 3 秒抢停留（3选1）</text>
+          <text x="28" y="96" font-size="22" font-weight="900" fill="#1C1917">① AI 故事 / 剧情反转</text>
+          <text x="28" y="120" font-size="13" fill="#57534E">只讲故事不讲功效，过审最稳、完播最高</text>
+          <text x="28" y="168" font-size="22" font-weight="900" fill="#1C1917">② 黄金质地视觉锤</text>
+          <text x="28" y="192" font-size="13" fill="#57534E">浓润金胶原 vs 透明白开水，0卡审拉停</text>
+          <text x="28" y="240" font-size="22" font-weight="900" fill="#1C1917">③ 明星金句 / 胶原炮抖动</text>
+          <text x="28" y="262" font-size="13" fill="#57534E">李颖/何泓姗/外国男 + 眼周面部明显抖动</text>
+
+          <!-- Arrow 1 -->
+          <path d="M 342 145 L 385 145" stroke="#B88A44" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="385,135 403,145 385,155" fill="#B88A44"/>
+
+          <!-- Stage 2 -->
+          <rect x="415" y="10" width="320" height="270" rx="16" fill="#FAF8F5" stroke="#2D6A4F" stroke-width="2.5"/>
+          <rect x="431" y="26" width="150" height="28" rx="14" fill="#EDF7F1"/>
+          <text x="506" y="45" text-anchor="middle" font-size="13" font-weight="900" fill="#2D6A4F">中段强验证（2选1）</text>
+          <text x="433" y="110" font-size="24" font-weight="900" fill="#1C1917">① 权威背书 + 专利</text>
+          <text x="433" y="138" font-size="14" fill="#57534E">透皮写进专利 + 官媒口播蹭流</text>
+          <text x="433" y="158" font-size="14" fill="#57534E">+ 实拍双证书（严禁用官媒原片）</text>
+          <text x="433" y="216" font-size="24" font-weight="900" fill="#1C1917">② 医美平替 + 上脸体感</text>
+          <text x="433" y="244" font-size="14" fill="#57534E">医美方向转化率全场第一</text>
+          <text x="433" y="264" font-size="14" fill="#57534E">一抹化水秒吸收，绝不放硬对比</text>
+
+          <!-- Arrow 2 -->
+          <path d="M 747 145 L 790 145" stroke="#2D6A4F" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="790,135 808,145 790,155" fill="#2D6A4F"/>
+
+          <!-- Stage 3 -->
+          <rect x="820" y="10" width="330" height="270" rx="16" fill="#1C1917"/>
+          <rect x="838" y="26" width="150" height="28" rx="14" fill="#332E2A"/>
+          <text x="913" y="45" text-anchor="middle" font-size="13" font-weight="900" fill="#E5C17B">尾段锁转化（2选1）</text>
+          <text x="838" y="108" font-size="24" font-weight="900" fill="#FAF8F5">① 12月机制强收口</text>
+          <text x="838" y="136" font-size="14" fill="#B8B2A6">A级 699/369 · 大场 689 送胶原炮</text>
+          <text x="838" y="158" font-size="14" fill="#E5C17B">统一叠加「福瑞达 35 周年庆」</text>
+          <text x="838" y="216" font-size="24" font-weight="900" fill="#FAF8F5">② 高光切片喂 AIGC</text>
+          <text x="838" y="244" font-size="14" fill="#B8B2A6">跑出苗头立刻换前 3 秒批量裂变</text>
+          <text x="838" y="264" font-size="14" fill="#B8B2A6">严禁微调撞审，把爆款周期拉长 3 倍</text>
+        </svg>
+      </div>
+      <!-- Ratio bar visual -->
+      <div style="display:flex;height:44px;border-radius:12px;overflow:hidden;font-size:15px;font-weight:900;color:#fff;margin-top:16px;">
+        <div style="width:40%;background:#2D6A4F;display:flex;align-items:center;justify-content:center;">明星 + 剧情 + 官媒背书 40%</div>
+        <div style="width:30%;background:#B88A44;display:flex;align-items:center;justify-content:center;">多维可视化种草 30%</div>
+        <div style="width:30%;background:#1C1917;display:flex;align-items:center;justify-content:center;">换钩子机制守盘 30%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: 参考视频库 -->
+  <section class="slide" data-title="标杆参考">
+    <div class="slide-inner">
+      <div class="kicker">05 · 大盘标杆参考（点击直接播放）</div>
+      <h2>6 条核心对标：<span class="gold">只抄已验证的高点击结构</span></h2>
+      <div class="grid-6" style="margin-top:16px;">
+        <div class="video-card">
+          <div class="video-wrap"><video controls preload="metadata" playsinline poster="videos/posters/ref_3.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442785237018.mp4?sign=1798783970-b2048d8b65-b4e4eca797dd4dd181619d1d26398113-05ca0be916cddfae4363145e73785c07" type="video/mp4"><source src="videos/ref_3.mp4" type="video/mp4"></video></div>
+          <div class="video-meta"><span class="pill">AI 视觉</span><div class="video-title">AI 视觉钩子 43s</div></div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrap"><video controls preload="metadata" playsinline poster="videos/posters/ref_2.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442785236090.mp4?sign=1798783969-51cd63e412-b4e4eca797dd4dd181619d1d26398113-4a2a1181ba0fc1037f0dd6152dbeaad6" type="video/mp4"><source src="videos/ref_2.mp4" type="video/mp4"></video></div>
+          <div class="video-meta"><span class="pill pill-ok">黄金 40s</span><div class="video-title">短平快种草 43s</div></div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrap"><video controls preload="metadata" playsinline poster="videos/posters/ref_5.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442806005851.mp4?sign=1798783971-dd57c531f9-b4e4eca797dd4dd181619d1d26398113-2e2906cfe11c466106ff49dbb64bc5a4" type="video/mp4"><source src="videos/ref_5.mp4" type="video/mp4"></video></div>
+          <div class="video-meta"><span class="pill">强引流</span><div class="video-title">高 CTR 引流 39s</div></div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrap"><video controls preload="metadata" playsinline poster="videos/posters/ref_1.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442790412363.mp4?sign=1798783969-2958ef7eec-b4e4eca797dd4dd181619d1d26398113-ca67214f2d37936f6cc03baeda9e296d" type="video/mp4"><source src="videos/ref_1.mp4" type="video/mp4"></video></div>
+          <div class="video-meta"><span class="pill">强剧情</span><div class="video-title">前15s冲突 128s</div></div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrap"><video controls preload="metadata" playsinline poster="videos/posters/ref_4.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442801739817.mp4?sign=1798783970-6188dc19fa-b4e4eca797dd4dd181619d1d26398113-05dff4ea5f0230221c7f9f8b252870fe" type="video/mp4"><source src="videos/ref_4.mp4" type="video/mp4"></video></div>
+          <div class="video-meta"><span class="pill">高完播</span><div class="video-title">情绪金句 157s</div></div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrap"><video controls preload="metadata" playsinline poster="videos/posters/ref_6.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442806006939.mp4?sign=1798783971-bcad75c7af-b4e4eca797dd4dd181619d1d26398113-364e4439088d05b2f4c50785e12461b0" type="video/mp4"><source src="videos/ref_6.mp4" type="video/mp4"></video></div>
+          <div class="video-meta"><span class="pill pill-ok">45s 标杆</span><div class="video-title">结构对标 45s</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: AI 工业化产线 + 5条AI实测样片 + 剪辑AI化要求 -->
+  <section class="slide" data-title="AI产线与样片">
+    <div class="slide-inner">
+      <div class="kicker">06 · 12/1–12/2 实操落地 · Agent + LibTV / 即梦 CLI</div>
+      <h2>AI 复刻工作流已跑通：<span class="gold">5 条全流程实测样片</span> + 剪辑全员 AI 化</h2>
+
+      <!-- Compact Pipeline SVG -->
+      <svg viewBox="0 0 1200 66" style="margin:10px 0 14px;">
+        <rect x="0" y="8" width="250" height="50" rx="12" fill="#FFFFFF" stroke="#E7E1D6" stroke-width="1.5"/>
+        <text x="125" y="39" text-anchor="middle" font-size="16" font-weight="900" fill="#1C1917">1. 爆款视频自动拆解</text>
+        <text x="275" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#B88A44">→</text>
+
+        <rect x="300" y="8" width="270" height="50" rx="12" fill="#FFFFFF" stroke="#E7E1D6" stroke-width="1.5"/>
+        <text x="435" y="39" text-anchor="middle" font-size="16" font-weight="900" fill="#1C1917">2. Agent 生成合规分镜</text>
+        <text x="595" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#B88A44">→</text>
+
+        <rect x="620" y="8" width="280" height="50" rx="12" fill="#F6EFE2" stroke="#B88A44" stroke-width="2"/>
+        <text x="760" y="39" text-anchor="middle" font-size="16" font-weight="900" fill="#8E6526">3. LibTV / 即梦 CLI 出片</text>
+        <text x="925" y="40" text-anchor="middle" font-size="20" font-weight="900" fill="#B88A44">→</text>
+
+        <rect x="950" y="8" width="250" height="50" rx="12" fill="#1C1917"/>
+        <text x="1075" y="39" text-anchor="middle" font-size="16" font-weight="900" fill="#E5C17B">4. v1→v4 极速迭代交付</text>
+      </svg>
+
+      <!-- 5 AI Videos -->
+      <div class="grid-5" style="margin-bottom:14px;">
+        <div class="video-card">
+          <div class="video-wrap compact"><video controls preload="metadata" playsinline poster="videos/posters/ai_alien1.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442810089497.mp4?sign=1798783972-dba1ae914e-b4e4eca797dd4dd181619d1d26398113-2b84bf6095cb79401280bf3f7d3a0fa2" type="video/mp4"><source src="videos/ai_alien1.mp4" type="video/mp4"></video></div>
+          <div class="video-meta">
+            <span class="pill">AI 剧情 · 猎奇背书</span>
+            <div class="video-title">外星人先知点拨（v3）</div>
+          </div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrap compact"><video controls preload="metadata" playsinline poster="videos/posters/ai_alien2.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442778897449.mp4?sign=1798783968-548d86ddce-b4e4eca797dd4dd181619d1d26398113-699cb0262d6bd3b023519448f29edef9" type="video/mp4"><source src="videos/ai_alien2.mp4" type="video/mp4"></video></div>
+          <div class="video-meta">
+            <span class="pill pill-danger">全AI成片 · 36s</span>
+            <div class="video-title">外星人×干纹怪（v4）</div>
+          </div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrap compact"><video controls preload="metadata" playsinline poster="videos/posters/ai_bath.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442810287113.mp4?sign=1798783972-5a36b8f8dd-b4e4eca797dd4dd181619d1d26398113-224f92c9eac709f25212a9e7d2f3ef88" type="video/mp4"><source src="videos/ai_bath.mp4" type="video/mp4"></video></div>
+          <div class="video-meta">
+            <span class="pill pill-ok">AI 剧情 · 机制反转</span>
+            <div class="video-title">浴室柜藏货反转（v3）</div>
+          </div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrap compact"><video controls preload="metadata" playsinline poster="videos/posters/ai_icebox.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442810288201.mp4?sign=1798783973-f0269d3e82-b4e4eca797dd4dd181619d1d26398113-72bd5ff4b6277cf51c040d19a174e965" type="video/mp4"><source src="videos/ai_icebox.mp4" type="video/mp4"></video></div>
+          <div class="video-meta">
+            <span class="pill">AI 视觉锤 · 12s</span>
+            <div class="video-title">第一人称冰雾开箱（v3）</div>
+          </div>
+        </div>
+        <div class="video-card">
+          <div class="video-wrap compact"><video controls preload="metadata" playsinline poster="videos/posters/ai_nightmarket.jpg"><source src="https://dataloom-gbuxytqk.feishucdn.com/4528360706/bucket_aadlb6zrnuyvs/1883442822036698.mp4?sign=1798783973-c65f4b5b29-b4e4eca797dd4dd181619d1d26398113-e7c45fa50c8c8f7f815ac81e52e038d5" type="video/mp4"><source src="videos/ai_nightmarket.mp4" type="video/mp4"></video></div>
+          <div class="video-meta">
+            <span class="pill">AI 剧情 · 质价比</span>
+            <div class="video-title">夜市算账反转（样片）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:16px;">
+        <div class="card-dark" style="padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#E5C17B;letter-spacing:1px;">团队硬性标准</div>
+            <div style="font-size:22px;font-weight:900;margin-top:4px;">剪辑必须全员学会快速完成 AI 素材</div>
+          </div>
+        </div>
+        <div class="card" style="padding:16px 22px;border-left:5px solid var(--gold);">
+          <div style="font-size:12px;font-weight:800;color:var(--gold-dark);letter-spacing:1px;">产能协调原则</div>
+          <div style="font-size:20px;font-weight:900;margin-top:4px;">不以“现有剪辑不会 AI”作为产能瓶颈</div>
+          <div style="font-size:13px;color:var(--ink-muted);margin-top:4px;">我先用 CLI 产线兜底高频 AI 开头，同步用 SOP 倒逼剪辑快速上手。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: 12月作战地图（SVG波峰时间轴）+ 飞书一体化工作台 -->
+  <section class="slide" data-title="12月作战图">
+    <div class="slide-inner">
+      <div class="kicker">07 · 12月全月作战节奏 &amp; 飞书一体化工作台</div>
+      <h2>提前囤周末 + 官媒/大场：<span class="gold">飞书总表已全自动追踪</span></h2>
+
+      <!-- SVG 12月波峰时间轴 -->
+      <div class="card" style="margin:14px 0 16px;padding:20px 24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div style="font-size:16px;font-weight:900;">12 月核心大场 &amp; 官媒承接波峰（次抛预估总盘 955 万）</div>
+          <span class="pill pill-danger">官媒严禁用原片 · 提前 3–5 天埋 3 组背书口播</span>
+        </div>
+        <svg viewBox="0 0 1160 195">
+          <!-- Timeline line -->
+          <line x1="40" y1="125" x2="1120" y2="125" stroke="#E7E1D6" stroke-width="5" stroke-linecap="round"/>
+
+          <!-- Node 1: 12/5 -->
+          <g transform="translate(80, 125)">
+            <rect x="-56" y="-108" width="112" height="72" rx="12" fill="#FDF2F2" stroke="#C2413B" stroke-width="2"/>
+            <text y="-82" text-anchor="middle" font-size="15" font-weight="900" fill="#C2413B">袁总空降</text>
+            <text y="-62" text-anchor="middle" font-size="13" font-weight="700" fill="#57534E">+朱梓骁达播</text>
+            <text y="-44" text-anchor="middle" font-size="13" font-weight="900" fill="#C2413B">689档 80W</text>
+            <circle r="10" fill="#C2413B"/>
+            <text y="34" text-anchor="middle" font-size="18" font-weight="900" fill="#1C1917">12/5</text>
+            <text y="54" text-anchor="middle" font-size="12" fill="#8C857B">12/4发9条</text>
+          </g>
+
+          <!-- Node 2: 12/11 -->
+          <g transform="translate(260, 125)">
+            <rect x="-56" y="-96" width="112" height="60" rx="12" fill="#EDF7F1" stroke="#2D6A4F" stroke-width="2"/>
+            <text y="-70" text-anchor="middle" font-size="15" font-weight="900" fill="#2D6A4F">中国网承接</text>
+            <text y="-48" text-anchor="middle" font-size="13" font-weight="700" fill="#2D6A4F">百万+级｜35W</text>
+            <circle r="9" fill="#2D6A4F"/>
+            <text y="34" text-anchor="middle" font-size="18" font-weight="900" fill="#1C1917">12/11</text>
+            <text y="54" text-anchor="middle" font-size="12" fill="#8C857B">12/7起埋3组</text>
+          </g>
+
+          <!-- Node 3: 12/12 -->
+          <g transform="translate(440, 125)">
+            <rect x="-60" y="-114" width="120" height="78" rx="12" fill="#C2413B"/>
+            <text y="-86" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">双12 胶原炮</text>
+            <text y="-64" text-anchor="middle" font-size="22" font-weight="900" fill="#FFE8A3">100W</text>
+            <text y="-45" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">单日最高｜备30条</text>
+            <circle r="11" fill="#C2413B"/>
+            <text y="34" text-anchor="middle" font-size="18" font-weight="900" fill="#C2413B">12/12</text>
+            <text y="54" text-anchor="middle" font-size="12" fill="#8C857B">12/11过审完</text>
+          </g>
+
+          <!-- Node 4: 12/16 拍摄 -->
+          <g transform="translate(615, 125)">
+            <rect x="-56" y="-92" width="112" height="56" rx="12" fill="#F6EFE2" stroke="#B88A44" stroke-width="2"/>
+            <text y="-67" text-anchor="middle" font-size="15" font-weight="900" fill="#8E6526">何泓姗拍摄</text>
+            <text y="-47" text-anchor="middle" font-size="12" font-weight="700" fill="#57534E">只拍次抛+胶原炮</text>
+            <circle r="9" fill="#B88A44"/>
+            <text y="34" text-anchor="middle" font-size="18" font-weight="900" fill="#8E6526">12/16</text>
+            <text y="54" text-anchor="middle" font-size="12" fill="#8C857B">17-18号出片</text>
+          </g>
+
+          <!-- Node 5: 12/20 -->
+          <g transform="translate(775, 125)">
+            <rect x="-56" y="-96" width="112" height="60" rx="12" fill="#EDF7F1" stroke="#2D6A4F" stroke-width="2"/>
+            <text y="-70" text-anchor="middle" font-size="15" font-weight="900" fill="#2D6A4F">中新网承接</text>
+            <text y="-48" text-anchor="middle" font-size="13" font-weight="700" fill="#2D6A4F">300W+级｜30W</text>
+            <circle r="9" fill="#2D6A4F"/>
+            <text y="34" text-anchor="middle" font-size="18" font-weight="900" fill="#1C1917">12/20</text>
+            <text y="54" text-anchor="middle" font-size="12" fill="#8C857B">12/14起埋3组</text>
+          </g>
+
+          <!-- Node 6: 12/26-27 超级波峰 -->
+          <g transform="translate(970, 125)">
+            <rect x="-88" y="-116" width="176" height="80" rx="14" fill="#1C1917"/>
+            <text y="-90" text-anchor="middle" font-size="14" font-weight="900" fill="#E5C17B">🔥 全月超级波峰</text>
+            <text y="-67" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">央视网(1000W+) + 何泓姗</text>
+            <text y="-47" text-anchor="middle" font-size="13" font-weight="800" fill="#FFE8A3">明星储备 ≥ 40 条｜80W</text>
+            <circle r="12" fill="#1C1917" stroke="#D4AF37" stroke-width="3"/>
+            <text y="34" text-anchor="middle" font-size="18" font-weight="900" fill="#1C1917">12/26–27</text>
+            <text y="54" text-anchor="middle" font-size="12" fill="#C2413B" font-weight="700">12/25全部过审</text>
+          </g>
+
+          <!-- Node 7: 12/28 -->
+          <g transform="translate(1110, 125)">
+            <rect x="-46" y="-88" width="92" height="52" rx="10" fill="#EDF7F1" stroke="#2D6A4F" stroke-width="2"/>
+            <text y="-65" text-anchor="middle" font-size="14" font-weight="900" fill="#2D6A4F">中新网②</text>
+            <text y="-47" text-anchor="middle" font-size="12" font-weight="700" fill="#2D6A4F">复用省产能</text>
+            <circle r="8" fill="#2D6A4F"/>
+            <text y="34" text-anchor="middle" font-size="16" font-weight="900" fill="#1C1917">12/28</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Feishu Unified Base Workbench -->
+      <div class="card-dark" style="display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 26px;">
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:800;color:#E5C17B;letter-spacing:1px;margin-bottom:6px;">工作流基建 · 单一飞书总表全盘联动</div>
+          <div style="font-size:24px;font-weight:900;margin-bottom:10px;">「产能囤货 + 脚本命名 + 爆款拆解 + 机制手卡 + 卡审词表」五合一</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:13px;font-weight:700;color:#FAF8F5;">
+            <span style="background:#332E2A;padding:5px 12px;border-radius:8px;">✅ 跨表公式自动算每日缺口</span>
+            <span style="background:#332E2A;padding:5px 12px;border-radius:8px;">✅ 12条韩束胶原炮爆款已拆解入库</span>
+            <span style="background:#332E2A;padding:5px 12px;border-radius:8px;">✅ 7段式命名(AI必标) + 大字机制文档</span>
+          </div>
+        </div>
+        <a class="cta-btn" href="https://my.feishu.cn/base/OSoybPnp0aPMjPsLnKFcUFh3nHf?table=tbli79VBqIRAh76n&view=vewB9bwS0G" target="_blank" style="font-size:15px;padding:12px 22px;white-space:nowrap;">打开飞书总表 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: 字节三端独立趋势卡位（豆包 / 红果 / 抖音商城） -->
+  <section class="slide" data-title="三端卡位">
+    <div class="slide-inner">
+      <div class="kicker">08 · 平台新趋势卡位（豆包 / 红果 / 抖音商城独立）</div>
+      <h2>主站稳盘，<span class="gold">红果测 AI 剧情增量 + 豆包抢高质推荐位</span></h2>
+      <p class="lead">字节“多端抢时长 + 抖音商城统一接交易”已成定局：投放越自动化，懂各端心智的分层内容壁垒越高</p>
+
+      <div class="grid-3" style="margin-bottom:18px;align-items:stretch;">
+        <div class="card" style="border-top:4px solid var(--ok);display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="pill pill-ok">攻防必争 · 提问即直购</span>
+            <span style="font-size:12px;font-weight:800;color:var(--ok);">退货率低 10–20%</span>
+          </div>
+          <div style="font-size:24px;font-weight:900;line-height:1.25;">豆包购物：抢前 3 推荐位 &amp; 防截流</div>
+          <div style="font-size:14px;color:var(--ink-muted);line-height:1.55;">
+            AI 每次只推 2–3 品（赢家通吃）。金次抛手握 <b>6.92 元/支（可复美 5 折）+ 透皮专利 + 福瑞达背书</b>，在 AI 横评里天然占优；同时防主站种草后用户反手问豆包被竞品截流。
+          </div>
+          <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);font-size:13px;font-weight:700;color:var(--ink);">
+            抓手：铺结构化参数对比、真实评测与抖店“豆包运营”基建
+          </div>
+        </div>
+
+        <div class="card" style="border-top:4px solid var(--gold);display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="pill">低价拓量 · 4.3亿+ 用户</span>
+            <span style="font-size:12px;font-weight:800;color:var(--gold-dark);">35+ 熟龄重合</span>
+          </div>
+          <div style="font-size:24px;font-weight:900;line-height:1.25;">红果短剧：用 AI 剧情吃低价增量</div>
+          <div style="font-size:14px;color:var(--ink-muted);line-height:1.55;">
+            追剧心智排斥硬广、收割上限难超主站，但 <b>CPM 更低且熟龄女性停留久</b>。不指望替代主站，直接复用我方 <b>AI 剧情反转样片</b> 低成本测增量，紧盯“剧内弹卡”标准化进度。
+          </div>
+          <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);font-size:13px;font-weight:700;color:var(--ink);">
+            抓手：小预算测独立版位 ROI，拉低大盘 CPA
+          </div>
+        </div>
+
+        <div class="card" style="border-top:4px solid var(--ink);display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="pill" style="background:#EAE5DC;color:var(--ink);">内容洗牌 · 双轨壁垒</span>
+            <span style="font-size:12px;font-weight:800;color:var(--ink-muted);">全域交易底盘</span>
+          </div>
+          <div style="font-size:24px;font-weight:900;line-height:1.25;">内容双轨发力 + 商城统一承接</div>
+          <div style="font-size:14px;color:var(--ink-muted);line-height:1.55;">
+            纯机制混剪在主站卷不动、红果被秒跳、豆包不被抓。12 月内容双轨升级：<b>强剧情/可视化</b>吃主站与红果，<b>高密度对比干货</b>喂豆包 AI，<b>抖音商城</b>承接官媒与看后搜复购。
+          </div>
+          <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);font-size:13px;font-weight:700;color:var(--ink);">
+            清醒边界：趁豆包全面竞价前抢窗口期，不把 AI 当永久免费流
+          </div>
+        </div>
+      </div>
+
+      <div class="card-dark" style="display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 26px;">
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:800;color:#E5C17B;letter-spacing:1px;margin-bottom:6px;">明日抖音复盘 &amp; 本周内部立刻推进的 3 件事</div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:13px;font-weight:700;color:#FAF8F5;">
+            <span style="background:#332E2A;padding:6px 12px;border-radius:8px;">① 问抖音：红果/豆包独立版位扶持、护肤 ROI 基准与剧内弹卡门槛</span>
+            <span style="background:#332E2A;padding:6px 12px;border-radius:8px;">② 查抖店「豆包运营」自然流基准</span>
+            <span style="background:#332E2A;padding:6px 12px;border-radius:8px;">③ 豆包盲测「珂谧 vs 可复美/丸美」推荐位</span>
+          </div>
+        </div>
+        <a class="cta-btn" href="https://my.feishu.cn/docx/JZRIdwsAoorMjNxzDYJcCrnknr2" target="_blank" style="font-size:15px;padding:12px 22px;white-space:nowrap;">打开飞书提纲 ↗</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const navPills = document.getElementById('navPills');
+  const pageNum = document.getElementById('pageNum');
+  const progressBar = document.getElementById('progressBar');
+  const [prevBtn, nextBtn] = document.querySelectorAll('.page-ctrl .btn-icon');
+  let current = 0;
+
+  const indicator = document.createElement('div');
+  indicator.className = 'nav-indicator';
+  navPills.appendChild(indicator);
+
+  const pillBtns = slides.map((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-pill' + (i === 0 ? ' active' : '');
+    btn.textContent = s.dataset.title || `第${i+1}页`;
+    btn.onclick = () => goTo(i);
+    navPills.appendChild(btn);
+    return btn;
+  });
+
+  function updateIndicator(idx) {
+    const activeBtn = pillBtns[idx];
+    if (!activeBtn) return;
+    indicator.style.width = `${activeBtn.offsetWidth}px`;
+    indicator.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+    activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+
+  // Staggered choreography + count-up setup
+  slides.forEach(slide => {
+    const items = slide.querySelectorAll('.kicker, h1, h2, .lead, .card, .card-dark, .point-card, .video-card');
+    items.forEach((el, idx) => {
+      el.setAttribute('data-stagger', '');
+      el.style.setProperty('--sd', `${Math.min(idx * 55, 380)}ms`);
+    });
+    slide.querySelectorAll('.big-num').forEach(el => {
+      const m = el.textContent.trim().match(/^(\d+(?:\.\d+)?)(.*)$/);
+      if (m) { el.dataset.countVal = m[1]; el.dataset.countSuffix = m[2]; }
+    });
+  });
+
+  function animateCounts(slide) {
+    slide.querySelectorAll('.big-num[data-count-val]').forEach(el => {
+      const target = parseFloat(el.dataset.countVal);
+      const decimals = (el.dataset.countVal.split('.')[1] || '').length;
+      const suffix = el.dataset.countSuffix || '';
+      const dur = 760, start = performance.now();
+      function tick(now) {
+        const p = Math.min((now - start) / dur, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = (target * eased).toFixed(decimals);
+        el.innerHTML = val + (suffix ? `<span style="font-size:22px;">${suffix}</span>` : '');
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function goTo(idx) {
+    idx = Math.max(0, Math.min(slides.length - 1, idx));
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === idx);
+      s.classList.toggle('is-prev', i < idx);
+      if (i !== idx) s.querySelectorAll('video').forEach(v => v.pause());
+    });
+    pillBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+    current = idx;
+    pageNum.textContent = `${idx + 1} / ${slides.length}`;
+    progressBar.style.width = `${((idx + 1) / slides.length) * 100}%`;
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === slides.length - 1;
+    location.hash = `slide=${idx + 1}`;
+    animateCounts(slides[idx]);
+    requestAnimationFrame(() => updateIndicator(idx));
+  }
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  });
+  window.addEventListener('resize', () => updateIndicator(current));
+
+  const m = location.hash.match(/slide=(\d+)/);
+  goTo(m ? Math.max(0, parseInt(m[1], 10) - 1) : 0);
+</script>
+</body>
+</html>
